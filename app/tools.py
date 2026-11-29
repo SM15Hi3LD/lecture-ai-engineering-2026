@@ -127,6 +127,7 @@ def search_graph(query: str) -> str:
         return json.dumps({"error": str(e)}, ensure_ascii=False)
     except APIError as e:
         return json.dumps({"error": api_error_message(e.code)}, ensure_ascii=False)
+
 def make_quiz(lecture: int) -> str:
     """指定した回の用語から1つを選び、
     確認問題と答えを返す。
@@ -135,6 +136,7 @@ def make_quiz(lecture: int) -> str:
     """
     terms = [term for term in load_glossary() if term["lecture"] == lecture]
     if not terms:
+#       raise ValueError(f"第{lecture}回の用語が用語集にありません。") 
         return f"第{lecture}回の用語が用語集にありません。"
 
     term = random.choice(terms)
