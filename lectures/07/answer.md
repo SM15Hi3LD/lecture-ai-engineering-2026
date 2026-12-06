@@ -72,56 +72,95 @@
 
 ## 宿題
 
-<!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
-
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
-- やったこと：
-- 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
+- どこまで進んだか：基礎
+- やったこと：基礎の課題の回答を記載
+- 基礎の記録：
+  - 動作
+    - 時刻
+      - 2026-12-06T12:51:46.704000+00:00
+    - 使ったモデル
+      - us.amazon.nova-lite-v1:0
+    - トークン数
+      - inputTokens": 7, "outputTokens": 72, "totalTokens": 79
+    - 実行時間
+      - Duration: 5894.99 ms Billed Duration: 6238 ms
+  - 公開範囲
+    - 画面の URL・API・サインアップを使える人
+      - aws_cognito_user.allowedで指定されているメールアドレスの所有者
+    - ログインしないと何ができないか
+      - chatアプリを利用できない
+  - 構成
+    - 画面の配信（CDN）
+    ```text
+     aws_cloudfront_distribution.website
+     aws_cloudfront_origin_access_control.website
+    ```
+    - 画面ファイルの保存
+    ```text
+     aws_s3_bucket.website
+     aws_s3_bucket_cors_configuration.website
+     aws_s3_bucket_policy.website
+     aws_s3_bucket_public_access_block.website
+     aws_s3_object.config_js
+     aws_s3_object.frontend["assets/index-CcxwEGk7.css"]
+     aws_s3_object.frontend["assets/index-Y9S7VBKr.js"]
+     aws_s3_object.index_html
+    ```
+    - 利用者の認証
+    ```text
+     aws_cognito_user.allowed[0]
+     aws_cognito_user_pool.chatbot
+     aws_cognito_user_pool_client.chatbot
+    ```
+    - API の入口
+    ```text
+     aws_api_gateway_authorizer.cognito
+     aws_api_gateway_deployment.chatbot
+     aws_api_gateway_gateway_response.cors["DEFAULT_4XX"]
+     aws_api_gateway_gateway_response.cors["DEFAULT_5XX"]
+     aws_api_gateway_integration.chat_post
+     aws_api_gateway_integration.options["chat"]
+     aws_api_gateway_integration.options["root"]
+     aws_api_gateway_integration_response.options["chat"]
+     aws_api_gateway_integration_response.options["root"]
+     aws_api_gateway_method.chat_post
+     aws_api_gateway_method.options["chat"]
+     aws_api_gateway_method.options["root"]
+     aws_api_gateway_method_response.options["chat"]
+     aws_api_gateway_method_response.options["root"]
+     aws_api_gateway_resource.chat
+     aws_api_gateway_rest_api.chatbot
+     aws_api_gateway_stage.prod
+    ```
+    - アプリの処理
+    ```text
+     aws_lambda_function.chat
+     aws_lambda_permission.api_gateway
+    ```
+    - 回答の生成
+    - ログ
+    ```text
+     aws_cloudwatch_log_group.chat_lambda
+    ```
+  - 月額試算
+    - 推論月額試算：$0.354
+    - 前提
+      - 利用者 100 人 × 1 日 10 回 × 20 日 = 20,000 回
+      - 1回あたりの入力・出力トークン数（演習STEP5のログ）："inputTokens": 7, "outputTokens": 72
+      - 使ったモデルの入力・出力の単価
+        - 使ったモデル：us.amazon.nova-lite-v1:0
+        - 1Mトークンあたり単価：入力単価$0.06，出力単価$0.24
 - AI ツールを使った箇所と、自分で確かめた範囲：
+  - AI ツールを使った箇所
+    - モデルの1Mトークンあたり単価調査
+  - 自分で確かめた範囲
+    - その他すべて
 - 気づき・疑問：
-
-### 実装 の記録
-
-<!-- 実装まで進んだら書きます。 -->
-
-- 変更したところと理由：
-- plan の差分（最後の行と、変わるリソース）：
-- 変更の前後の結果（同じ質問での違い）：
-- 戻し方と、戻した結果：
-
-### 発展1 の記録
-
-<!-- 発展1 まで進んだら書きます。API キーは書きません。 -->
-
-- 接続先と、使ったモデル：
-- API の仕様（認証・リクエストとレスポンスの形）：
-- API キーの渡し方：
-- 観測した失敗と、その原因・修正の根拠：
-- 動作の結果（Lambda のログなど）：
-- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
-
-### 発展2 の記録
-
-<!-- 発展2 まで進んだら書きます。plan やログは、必要な部分を貼り付けてかまいません（アカウント ID・メールアドレスは伏せます。plan は STEP 3 の手順 5 のコマンドの結果から貼ります）。 -->
-
-- 2-1 判断の基準（Green を出す前に決めたもの）：
-- 2-1 Green の変更：
-- 2-1 各段階の plan の最後の行（エイリアス化・カナリア・切り替え・切り戻し）：
-- 2-1 カナリアの結果（バージョンごとの回数、ログで見た違い）：
-- 2-1 切り替えたか、切り戻したか、その理由：
-- 2-1 切り戻しにかかった時間：
-- 2-1 Terraform を通さずに切り戻したときの plan と、どちらにそろえたか：
-- 2-2 使った AI と、指示（貼り付け）：
-- 2-2 ① デプロイの報告と、自分の判断：
-- 2-2 ② カナリアの状況の報告と、自分の判断：
-- 2-2 ③ 切り替えの報告と、自分の判断：
-- 2-2 AI の誤り・ルールに反した動き、自分で行った 2-1 との違い：
+  - Amazon Bedrock（Amazon Nova Lite）に相当するリソースが見当たらなかったのは正しいか？
+    - 演習STEP1の手順5で`ThrottlingException`（`Too many tokens per day`）が出ていたことと関係しているか？
 
 ## 片付け
 
-<!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
-     期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
-
-- 片付けの状況：済 / 後で行う（予定の時期：　　）
-- `terraform destroy` の最後の行：
-- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
+- 片付けの状況：済
+- `terraform destroy` の最後の行：Destroy complete! Resources: 36 destroyed.
+- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：バケット simplechat-tfstate-<アカウントID>-us-east-1 を削除しました。
